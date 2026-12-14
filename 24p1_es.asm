@@ -235,13 +235,13 @@ updateBoardP1:
    push rsi
    push rdi
 
-   mov rsi, 0		; indice row
+   mov rsi, 0		;indice row
    mov rdi, 0 		;indice col
    
    mov DWORD [rowScreen],10  ;posicion fila , tipo int
    mov DWORD [colScreen],12 	;posicion columna, tipo in
 
-   ; Recorrer los valores de la matriz
+   ;recorrer los valores de la matriz
    matrix_loop_row:
     mov rdi, 0
     mov DWORD [colScreen],12
@@ -255,22 +255,23 @@ updateBoardP1:
     call gotoxyP1
    
 	mov al, BYTE [tiles + rbx]
-	mov BYTE [charac], al		; almacenar el caracter de la matriz
+	mov BYTE [charac], al		;almacenar el caracter de la matriz
 
 	call printchP1
 	
 	inc rdi
-	add DWORD [colScreen], 4	; espaciado columnas
+	add DWORD [colScreen], 4	;espaciado columnas
 	
 	cmp rdi, DimMatrix	
 	jl matrix_loop_col 
 	
-	add DWORD [rowScreen], 2		; espaciado filas
-	inc rsi		; cambio a siguiente  fila
+	add DWORD [rowScreen], 2		;espaciado filas
+	inc rsi		;cambio a siguiente  fila
 	
 	cmp rsi, DimMatrix
 	jl matrix_loop_row
 	
+   ;print movimientos restantes
    mov DWORD [rowScreen], 21  
    mov DWORD [colScreen], 28 
 
@@ -322,16 +323,16 @@ posCurScreenP1:
    
    mov eax, DWORD[pos]
    mov ecx, DimMatrix
-   div ecx			; eax/ecx -- eax cociente edx resto
+   div ecx			;eax/ecx - eax cociente edx resto
    
    ;rowScreen   
-   mov ebx, eax		;cociente
+   mov ebx, eax		
    imul ebx, 2
    add ebx, 10
    mov DWORD [rowScreen], ebx
    
    ;colScreen
-   mov ebx, edx		;resto 
+   mov ebx, edx		
    imul ebx, 4
    add ebx, 12
    mov DWORD [colScreen], ebx
@@ -371,14 +372,16 @@ moveCursorP1:
    push rbx
    push rcx
    push rdx
+   push rsi
+   push rdi
   
    mov bl, BYTE [charac]
    mov eax, DWORD[pos]
    mov ecx, DimMatrix
    
-   div ecx			; eax/ecx -- eax fila edx columna
+   div ecx			;eax/ecx - eax fila edx columna
    
-   ; direccion
+   ;elegir direccion
    cmp bl,'i'
    je move_up
    
@@ -393,7 +396,7 @@ moveCursorP1:
    
    jmp moveCursorP1_end
    
-   ; mover arriba
+   ;mover arriba
    move_up:
 	cmp eax,1
 	jl moveCursorP1_end
@@ -403,7 +406,7 @@ moveCursorP1:
 	mov DWORD [pos], eax
 	jmp moveCursorP1_end
 	
-	; mover abajo
+	;mover abajo
    move_down:
     cmp eax,4
     jge moveCursorP1_end
@@ -413,7 +416,7 @@ moveCursorP1:
 	mov DWORD [pos], eax
 	jmp moveCursorP1_end
    
-   ; mover izquierda
+   ;mover izquierda
    move_left:
     cmp edx,1
 	jl moveCursorP1_end
@@ -423,7 +426,7 @@ moveCursorP1:
 	mov DWORD [pos], eax
 	jmp moveCursorP1_end
 	
-	; mover derecha
+	;mover derecha
    move_right:
     cmp edx,4
 	jge moveCursorP1_end
@@ -435,6 +438,7 @@ moveCursorP1:
 
    moveCursorP1_end:
    ;restaurar el estado de los registros que se han guardado en la pila.
+
    pop rdx
    pop rcx
    pop rbx
@@ -472,14 +476,19 @@ searchSpaceNextToP1:
    push rcx
    push rdx
    push rsi
+   push rdi
+   push r8
    
-   mov eax, SizeMatrix		; spacePos=SizeMatrix
+   mov eax, SizeMatrix		;spacePos = SizeMatrix
    mov DWORD [spacePos], eax  
    
 
    mov eax, DWORD [pos]  
    mov ecx, DimMatrix
-   div ecx			; divison eax/ecx -- eax fila edx columna
+   div ecx			;divison eax/ecx - eax fila edx columna
+   
+   mov edi, eax		;fila
+   mov r8d, edx		;columna
    
    look_up:
 	cmp eax, 0
@@ -490,8 +499,8 @@ searchSpaceNextToP1:
 	add eax, edx
 	
 	; comprueba si hay espacio vacio
-	mov edx, DWORD [tiles + eax]
-	cmp edx, " "
+	mov dl, BYTE[tiles + eax]
+	cmp dl, " "
 	jne look_down
 	
 	; modificamos la posicion en el espacio
@@ -499,11 +508,17 @@ searchSpaceNextToP1:
 	sub esi, DimMatrix
 	mov DWORD [spacePos], esi
 	
+	jmp searchSpaceNextToP2_
+	
    look_down:
+   
 	mov ebx, DimMatrix
 	sub ebx, 1
-	cmp eax, ebx
+	cmp edi, ebx
 	jge look_right
+	
+	mov eax, edi
+	mov edx, r8d
 	
 	add eax,1
 	imul eax, DimMatrix
@@ -519,12 +534,17 @@ searchSpaceNextToP1:
 	add esi, DimMatrix
 	mov DWORD [spacePos], esi
 	
+	jmp searchSpaceNextToP2_
+
 	
    look_right:
 	mov ebx, DimMatrix
 	sub ebx, 1
-	cmp edx, ebx
+	cmp r8d, ebx
 	jge look_left
+	
+	mov eax, edi
+	mov edx, r8d
 	
 	add edx,1
 	imul eax, DimMatrix
@@ -539,10 +559,16 @@ searchSpaceNextToP1:
 	mov esi, DWORD [pos]
 	add esi, 1
 	mov DWORD [spacePos], esi
+	
+	jmp searchSpaceNextToP2_
+
    
    look_left:
-	cmp edx, 0
+	cmp r8d, 0
 	jle searchSpaceNextToP2_end
+	
+	mov eax, edi
+	mov edx, r8d
 	
 	sub edx, 1
 	imul eax, DimMatrix
@@ -559,6 +585,7 @@ searchSpaceNextToP1:
 	mov DWORD [spacePos], esi
 
    searchSpaceNextToP2_end:
+
 
    pop rsi
    pop rdx
