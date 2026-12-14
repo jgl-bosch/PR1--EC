@@ -252,10 +252,11 @@ updateBoardP1:
 	imul rbx, DimMatrix
 	add rbx, rdi
    
+    call gotoxyP1
+   
 	mov al, BYTE [tiles + rbx]
 	mov BYTE [charac], al		; almacenar el caracter de la matriz
-	
-	call gotoxyP1
+
 	call printchP1
 	
 	inc rdi
@@ -265,8 +266,7 @@ updateBoardP1:
 	jl matrix_loop_col 
 	
 	add DWORD [rowScreen], 2		; espaciado filas
-	inc rsi		; cambio a siguiente fila
-	
+	inc rsi		; cambio a siguiente  fila
 	
 	cmp rsi, DimMatrix
 	jl matrix_loop_row
@@ -274,12 +274,11 @@ updateBoardP1:
    mov DWORD [rowScreen], 21  
    mov DWORD [colScreen], 28 
 
-   mov eax, DWORD [moves]
+   mov eax, WORD [moves]
    add al, "0"
    mov BYTE[charac], al
 	
    call gotoxyP1
-	
    call printchP1
 
       
@@ -336,6 +335,8 @@ posCurScreenP1:
    imul ebx, 4
    add ebx, 12
    mov DWORD [colScreen], ebx
+   
+   call gotoxyP1
    
    posCurScreenP1_end:
    ;restaurar el estado de los registros que se han guardado en la pila.  
