@@ -322,16 +322,16 @@ posCurScreenP1:
    
    mov eax, DWORD[pos]
    mov ecx, DimMatrix
-   div ecx			; divison eax/ecx -- eax cociente edx resto
+   div ecx			; eax/ecx -- eax cociente edx resto
    
    ;rowScreen   
-   mov ebx, eax		;cociente divison
+   mov ebx, eax		;cociente
    imul ebx, 2
    add ebx, 10
    mov DWORD [rowScreen], ebx
    
    ;colScreen
-   mov ebx, edx		;resto divison
+   mov ebx, edx		;resto 
    imul ebx, 4
    add ebx, 12
    mov DWORD [colScreen], ebx
@@ -376,9 +376,9 @@ moveCursorP1:
    mov eax, DWORD[pos]
    mov ecx, DimMatrix
    
-   div ecx			; divison eax/ecx -- eax fila edx columna
+   div ecx			; eax/ecx -- eax fila edx columna
    
-   ; Eleccion de direccion
+   ; direccion
    cmp bl,'i'
    je move_up
    
@@ -393,7 +393,7 @@ moveCursorP1:
    
    jmp moveCursorP1_end
    
-   
+   ; mover arriba
    move_up:
 	cmp eax,1
 	jl moveCursorP1_end
@@ -403,6 +403,7 @@ moveCursorP1:
 	mov DWORD [pos], eax
 	jmp moveCursorP1_end
 	
+	; mover abajo
    move_down:
     cmp eax,4
     jge moveCursorP1_end
@@ -412,6 +413,7 @@ moveCursorP1:
 	mov DWORD [pos], eax
 	jmp moveCursorP1_end
    
+   ; mover izquierda
    move_left:
     cmp edx,1
 	jl moveCursorP1_end
@@ -421,6 +423,7 @@ moveCursorP1:
 	mov DWORD [pos], eax
 	jmp moveCursorP1_end
 	
+	; mover derecha
    move_right:
     cmp edx,4
 	jge moveCursorP1_end
@@ -470,17 +473,17 @@ searchSpaceNextToP1:
    push rdx
    push rsi
    
-   mov eax, SizeMatrix		;spacePos=SizeMatrix
+   mov eax, SizeMatrix		; spacePos=SizeMatrix
    mov DWORD [spacePos], eax  
    
-   ; Row & col
+
    mov eax, DWORD [pos]  
    mov ecx, DimMatrix
    div ecx			; divison eax/ecx -- eax fila edx columna
    
    look_up:
 	cmp eax, 0
-	jle look_right
+	jle look_down
 	
 	sub eax, 1
 	imul eax, DimMatrix
