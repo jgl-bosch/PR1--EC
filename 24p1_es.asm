@@ -275,7 +275,7 @@ updateBoardP1:
    mov DWORD [rowScreen], 21  
    mov DWORD [colScreen], 28 
 
-   mov eax, WORD [moves]
+   mov ax, WORD [moves]
    add al, "0"
    mov BYTE[charac], al
 	
@@ -372,8 +372,6 @@ moveCursorP1:
    push rbx
    push rcx
    push rdx
-   push rsi
-   push rdi
   
    mov bl, BYTE [charac]
    mov eax, DWORD[pos]
@@ -498,17 +496,17 @@ searchSpaceNextToP1:
 	imul eax, DimMatrix
 	add eax, edx
 	
-	; comprueba si hay espacio vacio
+	;comprobar espacio vacio
 	mov dl, BYTE[tiles + eax]
 	cmp dl, " "
 	jne look_down
 	
-	; modificamos la posicion en el espacio
+	;cambiar posicion espacio
 	mov esi, DWORD [pos]
 	sub esi, DimMatrix
 	mov DWORD [spacePos], esi
 	
-	jmp searchSpaceNextToP2_
+	jmp searchSpaceNextToP2_end
 	
    look_down:
    
@@ -524,17 +522,16 @@ searchSpaceNextToP1:
 	imul eax, DimMatrix
 	add eax, edx
 	
-	; Comprueba si hay espacio vacio
-	mov edx, DWORD [tiles + eax]
-	cmp edx, " "
+
+	mov dl, BYTE [tiles + eax]
+	cmp dl, " "
 	jne look_right
 	
-	; Modificamos la posicion en el espacio
 	mov esi, DWORD [pos]
 	add esi, DimMatrix
 	mov DWORD [spacePos], esi
 	
-	jmp searchSpaceNextToP2_
+	jmp searchSpaceNextToP2_end
 
 	
    look_right:
@@ -550,17 +547,15 @@ searchSpaceNextToP1:
 	imul eax, DimMatrix
 	add eax, edx
    
-   	; Comprueba si hay espacio vacio
-	mov ecx, DWORD [tiles + eax]
-	cmp ecx, " "
+	mov cl, BYTE [tiles + eax]
+	cmp cl, " "
 	jne look_left
    
-   ; Modificamos la posicion en el espacio
 	mov esi, DWORD [pos]
 	add esi, 1
 	mov DWORD [spacePos], esi
 	
-	jmp searchSpaceNextToP2_
+	jmp searchSpaceNextToP2_end
 
    
    look_left:
@@ -574,19 +569,18 @@ searchSpaceNextToP1:
 	imul eax, DimMatrix
 	add eax, edx
 	
-	; Comprueba si hay espacio vacio
-	mov ecx, DWORD [tiles + eax]
-	cmp ecx, " "
+	mov cl, BYTE [tiles + eax]
+	cmp cl, " "
 	jne searchSpaceNextToP2_end
 	
-	; Modificamos la posicion en el espacio
 	mov esi, DWORD [pos]
 	sub esi, 1
 	mov DWORD [spacePos], esi
 
    searchSpaceNextToP2_end:
 
-
+   pop r8
+   pop rdi
    pop rsi
    pop rdx
    pop rcx
