@@ -402,6 +402,7 @@ moveCursorP1:
 	imul eax, 5
 	add eax, edx
 	mov DWORD [pos], eax
+	
 	jmp moveCursorP1_end
 	
 	;mover abajo
@@ -412,6 +413,7 @@ moveCursorP1:
     imul eax, 5
 	add eax, edx
 	mov DWORD [pos], eax
+	
 	jmp moveCursorP1_end
    
    ;mover izquierda
@@ -422,6 +424,7 @@ moveCursorP1:
 	imul eax, 5
 	add eax, edx
 	mov DWORD [pos], eax
+	
 	jmp moveCursorP1_end
 	
 	;mover derecha
@@ -432,6 +435,7 @@ moveCursorP1:
 	imul eax, 5
 	add eax, edx
 	mov DWORD [pos], eax
+	
 	jmp moveCursorP1_end
 
    moveCursorP1_end:
