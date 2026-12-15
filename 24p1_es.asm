@@ -483,6 +483,7 @@ searchSpaceNextToP1:
 
    mov eax, DWORD [pos]  
    mov ecx, DimMatrix
+   xor edx, edx       ;vaciar registro de datos basura
    div ecx			;divison eax/ecx - eax fila edx columna
    
    mov edi, eax		;fila
@@ -497,7 +498,7 @@ searchSpaceNextToP1:
 	add eax, edx
 	
 	;comprobar espacio vacio
-	mov dl, BYTE[tiles + eax]
+	mov dl, BYTE[tiles + rax]
 	cmp dl, " "
 	jne look_down
 	
@@ -523,7 +524,7 @@ searchSpaceNextToP1:
 	add eax, edx
 	
 
-	mov dl, BYTE [tiles + eax]
+	mov dl, BYTE [tiles + rax]
 	cmp dl, " "
 	jne look_right
 	
@@ -547,7 +548,7 @@ searchSpaceNextToP1:
 	imul eax, DimMatrix
 	add eax, edx
    
-	mov cl, BYTE [tiles + eax]
+	mov cl, BYTE [tiles + rax]
 	cmp cl, " "
 	jne look_left
    
@@ -569,7 +570,7 @@ searchSpaceNextToP1:
 	imul eax, DimMatrix
 	add eax, edx
 	
-	mov cl, BYTE [tiles + eax]
+	mov cl, BYTE [tiles + rax]
 	cmp cl, " "
 	jne searchSpaceNextToP2_end
 	
