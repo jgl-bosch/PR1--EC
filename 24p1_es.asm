@@ -493,6 +493,7 @@ searchSpaceNextToP1:
    mov edi, eax		;fila
    mov r8d, edx		;columna
    
+   ;comprobar arriba
    look_up:
 	cmp eax, 0
 	jle look_down
@@ -513,6 +514,7 @@ searchSpaceNextToP1:
 	
 	jmp searchSpaceNextToP2_end
 	
+   ;comprobar abajo
    look_down:
    
 	mov ebx, DimMatrix
@@ -538,7 +540,7 @@ searchSpaceNextToP1:
 	
 	jmp searchSpaceNextToP2_end
 
-	
+	;comrpobar izquierda
    look_right:
 	mov ebx, DimMatrix
 	sub ebx, 1
@@ -562,7 +564,7 @@ searchSpaceNextToP1:
 	
 	jmp searchSpaceNextToP2_end
 
-   
+   ;comprobar derecha
    look_left:
 	cmp r8d, 0
 	jle searchSpaceNextToP2_end
@@ -627,6 +629,7 @@ moveTileP1:
    push rcx
    push rdx
    
+   ;comprobar espacio vacio
    call searchSpaceNextToP1
    
    cmp DWORD [spacePos], SizeMatrix
